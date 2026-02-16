@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nina Fashion - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0a0a0a;
+            --gold: #d4af37;
+            --gray: #6b6b6b;
+            --light: #f5f5f5;
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        /* Login Screen */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-logo {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: #2a2a2a;
+        }
+
+        .error-message {
+            background: #fee;
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            padding: 20px;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            background: var(--white);
+            display: flex;
+            border-bottom: 1px solid #e5e5e5;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 16px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--gold);
+        }
+
+        /* Content */
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Card */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .form-grid-full {
+            grid-column: 1 / -1;
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        select.form-input {
+            cursor: pointer;
+        }
+
+        /* Image Upload */
+        .image-upload {
+            border: 2px dashed #e5e5e5;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .image-upload:hover {
+            border-color: var(--gold);
+            background: #fafafa;
+        }
+
+        .image-upload input {
+            display: none;
+        }
+
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+
+        /* Products List */
+        .products-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .product-item {
+            background: var(--white);
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .product-image-thumb {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .product-image-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .product-details {
+            flex: 1;
+        }
+
+        .product-code {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .product-material {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-save {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e5e5e5;
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Message */
+        .success-message {
+            background: #d1fae5;
+            color: var(--success);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="login-logo">🔐 NINA</div>
+            <div class="login-subtitle">Admin Panel</div>
+            
+            <div id="errorMessage" class="error-message"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Parol</label>
+                    <input 
+                        type="password" 
+                        class="form-input" 
+                        id="password"
+                        placeholder="Admin parolini kiriting"
+                        required
+                    >
+                </div>
+                <button type="submit" class="btn btn-primary">Kirish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">👗 NINA FASHION - Admin</div>
+            <button class="logout-btn" onclick="logout()">Chiqish</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="nav-tab" data-tab="add">➕ Yangi Qo'shish</button>
+            <button class="nav-tab" data-tab="products">📋 Mahsulotlar</button>
+            <button class="nav-tab" data-tab="stats">📈 Statistika</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalProducts">4</div>
+                        <div class="stat-label">Jami Mahsulotlar</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalViews">582</div>
+                        <div class="stat-label">Jami Ko'rishlar</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayViews">89</div>
+                        <div class="stat-label">Bugun</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="topProduct">ST-002</div>
+                        <div class="stat-label">Eng Ko'p Ko'rilgan</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">So'nggi Mahsulotlar</div>
+                    <div id="recentProducts" class="products-list">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Yuklanmoqda...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Product Tab -->
+            <div id="add" class="tab-content">
+                <div class="card">
+                    <div class="card-title">➕ Yangi Mahsulot Qo'shish</div>
+                    
+                    <div class="success-message" id="successMessage">
+                        ✅ Mahsulot muvaffaqiyatli qo'shildi!
+                    </div>
+
+                    <form id="addProductForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Kod *</label>
+                                <input type="text" class="form-input" name="code" placeholder="ST-001" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Kategoriya *</label>
+                                <select class="form-input" name="category" required>
+                                    <option value="populyar">Populyar</option>
+                                    <option value="premium">Premium</option>
+                                    <option value="klassik">Klassik</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Nomi (O'zbekcha) *</label>
+                                <input type="text" class="form-input" name="name_uz" placeholder="PIRAMIDA" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Название (Русский) *</label>
+                                <input type="text" class="form-input" name="name_ru" placeholder="ПИРАМИДА" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Material (O'zbekcha) *</label>
+                                <input type="text" class="form-input" name="material_uz" placeholder="MARKIZA" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Материал (Русский) *</label>
+                                <input type="text" class="form-input" name="material_ru" placeholder="МАРКИЗА" required>
+                            </div>
+
+                            <div class="form-group form-grid-full">
+                                <label class="form-label">Tavsif (O'zbekcha) *</label>
+                                <textarea class="form-input" name="description_uz" placeholder="Mahsulot tavsifi..." required></textarea>
+                            </div>
+
+                            <div class="form-group form-grid-full">
+                                <label class="form-label">Описание (Русский) *</label>
+                                <textarea class="form-input" name="description_ru" placeholder="Описание продукта..." required></textarea>
+                            </div>
+
+                            <div class="form-group form-grid-full">
+                                <label class="form-label">Rasm URL</label>
+                                <input type="url" class="form-input" name="image" placeholder="https://...">
+                                <small style="color: var(--gray); margin-top: 4px; display: block;">
+                                    Yoki pastda rasm yuklang
+                                </small>
+                            </div>
+
+                            <div class="form-group form-grid-full">
+                                <label class="form-label">Rasm Yuklash</label>
+                                <div class="image-upload" onclick="document.getElementById('imageInput').click()">
+                                    <input type="file" id="imageInput" accept="image/*">
+                                    <div>📤 Rasm yuklash uchun bosing</div>
+                                    <small style="color: var(--gray); margin-top: 8px; display: block;">
+                                        PNG, JPG (Max 5MB)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 20px;">
+                            💾 Saqlash
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Products List Tab -->
+            <div id="products" class="tab-content">
+                <div class="card">
+                    <div class="card-title">📋 Barcha Mahsulotlar</div>
+                    <div id="productsList" class="products-list">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Yuklanmoqda...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="stats" class="tab-content">
+                <div class="card">
+                    <div class="card-title">📈 Batafsil Statistika</div>
+                    <div id="detailedStats">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Yuklanmoqda...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DEMO MODE - Firebase'siz ishlash
+        const ADMIN_PASSWORD = 'nina2026'; // Keyinroq o'zgartiring!
+        const USE_FIREBASE = false; // Firebase sozlanganda true qiling
+
+        // Demo Data Storage
+        let products = JSON.parse(localStorage.getItem('nina_products')) || [
+            {
+                id: '1',
+                code: 'ST-001',
+                name: { uz: 'PIRAMIDA', ru: 'ПИРАМИДА' },
+                material: { uz: 'MARKIZA', ru: 'МАРКИЗА' },
+                description: { 
+                    uz: 'Yuqori sifatli Markiza materialidan tayyorlangan zamonaviy model.',
+                    ru: 'Современная модель из высококачественной маркизовой ткани.'
+                },
+                category: 'populyar',
+                image: null,
+                views: 156,
+                createdAt: new Date().toISOString()
+            },
+            {
+                id: '2',
+                code: 'ST-002',
+                name: { uz: 'ATLASLI', ru: 'АТЛАСНЫЙ' },
+                material: { uz: 'ATLAS', ru: 'АТЛАС' },
+                description: { 
+                    uz: 'Yumshoq atlas materialidan tayyorlangan hashamatli model.',
+                    ru: 'Роскошная модель из мягкого атласа.'
+                },
+                category: 'premium',
+                image: null,
+                views: 203,
+                createdAt: new Date().toISOString()
+            },
+            {
+                id: '3',
+                code: 'ST-003',
+                name: { uz: 'GULDOR', ru: 'ЦВЕТОЧНЫЙ' },
+                material: { uz: 'IPAK', ru: 'ШЕЛК' },
+                description: { 
+                    uz: 'Tabiiy ipak materialidan tayyorlangan klassik model.',
+                    ru: 'Классическая модель из натурального шелка.'
+                },
+                category: 'klassik',
+                image: null,
+                views: 89,
+                createdAt: new Date().toISOString()
+            },
+            {
+                id: '4',
+                code: 'ST-004',
+                name: { uz: 'CHIZIQLI', ru: 'ПОЛОСАТЫЙ' },
+                material: { uz: 'PAXTA', ru: 'ХЛОПОК' },
+                description: { 
+                    uz: '100% tabiiy paxta. Kundalik kiyish uchun ideal.',
+                    ru: '100% натуральный хлопок.'
+                },
+                category: 'klassik',
+                image: null,
+                views: 134,
+                createdAt: new Date().toISOString()
+            }
+        ];
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const password = document.getElementById('password').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                sessionStorage.setItem('nina_admin_logged_in', 'true');
+                showApp();
+            } else {
+                const errorMsg = document.getElementById('errorMessage');
+                errorMsg.textContent = '❌ Noto\'g\'ri parol!';
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').classList.add('active');
+            loadDashboard();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('nina_admin_logged_in');
+            location.reload();
+        }
+
+        // Check if already logged in
+        if (sessionStorage.getItem('nina_admin_logged_in')) {
+            showApp();
+        }
+
+        // Tab Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+
+                if (tabName === 'products') loadProductsList();
+                if (tabName === 'stats') loadDetailedStats();
+            });
+        });
+
+        // Load Dashboard
+        function loadDashboard() {
+            const totalViews = products.reduce((sum, p) => sum + p.views, 0);
+            const topProduct = products.reduce((max, p) => p.views > max.views ? p : max, products[0]);
+
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('totalViews').textContent = totalViews;
+            document.getElementById('todayViews').textContent = Math.floor(totalViews * 0.15);
+            document.getElementById('topProduct').textContent = topProduct.code;
+
+            // Recent products
+            const recentHTML = products.slice(0, 3).map(p => `
+                <div class="product-item">
+                    <div class="product-image-thumb">
+                        ${p.image ? `<img src="${p.image}">` : '👗'}
+                    </div>
+                    <div class="product-details">
+                        <div class="product-code">${p.code}</div>
+                        <div class="product-name">${p.name.uz}</div>
+                        <div class="product-material">${p.material.uz}</div>
+                    </div>
+                    <div class="product-actions">
+                        <span style="color: var(--gray);">👁️ ${p.views}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('recentProducts').innerHTML = recentHTML;
+        }
+
+        // Add Product
+        document.getElementById('addProductForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const newProduct = {
+                id: Date.now().toString(),
+                code: formData.get('code'),
+                name: {
+                    uz: formData.get('name_uz'),
+                    ru: formData.get('name_ru')
+                },
+                material: {
+                    uz: formData.get('material_uz'),
+                    ru: formData.get('material_ru')
+                },
+                description: {
+                    uz: formData.get('description_uz'),
+                    ru: formData.get('description_ru')
+                },
+                category: formData.get('category'),
+                image: formData.get('image') || null,
+                views: 0,
+                createdAt: new Date().toISOString()
+            };
+
+            products.push(newProduct);
+            localStorage.setItem('nina_products', JSON.stringify(products));
+
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+
+            // Reset form
+            e.target.reset();
+
+            // Reload dashboard
+            loadDashboard();
+        });
+
+        // Load Products List
+        function loadProductsList() {
+            const html = products.map(p => `
+                <div class="product-item">
+                    <div class="product-image-thumb">
+                        ${p.image ? `<img src="${p.image}">` : '👗'}
+                    </div>
+                    <div class="product-details">
+                        <div class="product-code">${p.code}</div>
+                        <div class="product-name">${p.name.uz} / ${p.name.ru}</div>
+                        <div class="product-material">${p.material.uz}</div>
+                    </div>
+                    <div class="product-actions">
+                        <span style="color: var(--gray); margin-right: 12px;">👁️ ${p.views}</span>
+                        <button class="btn-sm btn-edit" onclick="editProduct('${p.id}')">✏️ Tahrirlash</button>
+                        <button class="btn-sm btn-delete" onclick="deleteProduct('${p.id}')">🗑️ O'chirish</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('productsList').innerHTML = html;
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Haqiqatan ham o\'chirmoqchimisiz?')) {
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('nina_products', JSON.stringify(products));
+                loadProductsList();
+                loadDashboard();
+            }
+        }
+
+        function editProduct(id) {
+            alert('Tahrirlash funksiyasi keyingi versiyada qo\'shiladi!');
+        }
+
+        // Load Detailed Stats
+        function loadDetailedStats() {
+            const sortedByViews = [...products].sort((a, b) => b.views - a.views);
+            
+            const html = `
+                <div style="margin-bottom: 24px;">
+                    <h3 style="margin-bottom: 16px;">🏆 Eng Ko'p Ko'rilgan Mahsulotlar</h3>
+                    ${sortedByViews.map((p, i) => `
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: ${i % 2 === 0 ? 'var(--light)' : 'transparent'}; border-radius: 8px; margin-bottom: 8px;">
+                            <span><strong>${i + 1}.</strong> ${p.code} - ${p.name.uz}</span>
+                            <span style="color: var(--gray);">👁️ ${p.views} ko'rishlar</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div>
+                    <h3 style="margin-bottom: 16px;">📊 Kategoriya bo'yicha</h3>
+                    ${['populyar', 'premium', 'klassik'].map(cat => {
+                        const count = products.filter(p => p.category === cat).length;
+                        const catNames = { populyar: 'Populyar', premium: 'Premium', klassik: 'Klassik' };
+                        return `
+                            <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--light); border-radius: 8px; margin-bottom: 8px;">
+                                <span><strong>${catNames[cat]}</strong></span>
+                                <span>${count} ta mahsulot</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            document.getElementById('detailedStats').innerHTML = html;
+        }
+
+        // Image upload preview
+        document.getElementById('imageInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                alert('Rasm yuklash Firebase sozlangandan keyin ishlaydi!\n\nHozircha URL orqali rasm qo\'shing.');
+            }
+        });
+    </script>
+</body>
+</html>
